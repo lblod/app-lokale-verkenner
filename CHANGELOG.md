@@ -1,5 +1,6 @@
 # Changelog
 ## Unreleased
+- Add the public-organization-data delta producer: publishes non-worship units, registered organisations, change events, decisions and decision activities, identifiers, werkingsgebieden and the locations inside them, sites, addresses and contact points for OP to consume. Memberships, bestuursorganen, mandates and posts stay out until Lokale Verkenner can edit them [RVS-29]
 - Set up mock-login [RVS-39]
 - Add change-request-service 0.2.0: every edit of organisation data is a change request [RVS-28]
 - New organisations and change events wait for validation by ABB; edits apply at once [RVS-9] [RVS-10]
@@ -8,6 +9,7 @@
 - Move the organisation data from the public graph to graphs/administrative-unit, readable only when logged in [RVS-37]
 - Sync the resources model with OP: document-links, resulting-name, periods-of-time with dates [OP-3925] [OP-3927] [OP-3947]
 - Migrations: status labels of the validation flow, earlier requests set to afgehandeld, a second ABB mock account [RVS-37]
+- Migration: the reasons a besluit link is missing [RVS-28]
 - Add the import-from-op mu-script; the seed migrations move to config/dev-migrations [RVS-40]
 - Add mock-login accounts for the organisations an OP import brings in [RVS-40]
 - Add the frontend, lblod/frontend-lokale-verkenner 0.0.2, to the stack
@@ -15,14 +17,32 @@
 - Store the original values on the result of a change event, as in OP [OP-3950]
 - Contact data is editable (kerngegevens, vestigingen, a new organisation), as in OP: the frontend flag is on [RVS-28]
 - Add adressenregister 0.9.0, the address lookup of the frontend (OP runs 0.8.2) [RVS-28]
+- A besluit asks for one or more links, a text when the link is not known, or a reason that no link is available; the answer is stored on the change event (`code:redenOntbrekendeBesluitlink`, `skos:note`), the besluit keeps `foaf:page` [RVS-28]
 
 ### Deploy notes
 ```
 drc up -d frontend change-requests scope-of-operation kbo-data-sync project-scripts
 drc up -d adressenregister                               # the address lookup of the editable contact card
+drc up -d publication-triplestore jobs-controller file
+drc up -d delta-producer-publication-graph-maintainer delta-producer-background-jobs-initiator delta-producer-dump-file-publisher
 drc restart database                                      # config.lisp: the organisation graph and the logged-in group
 drc restart resource change-requests dispatcher delta-notifier   # resources model (change-requests reads it at start-up), routes, delta rule of the search index
 drc restart migrations                                    # wait for "All migrations executed"
 /bin/bash scripts/reset-elastic.sh                        # last: creates data/elasticsearch, builds the index, ends with "up -d"
 ```
 To fill an environment from OP: `config/project-scripts/import-from-op/README.md`.
+
+To publish organisations for OP's consumers, trigger the initial sync job and wait until it ends; it already writes the dump:
+```
+drc exec delta-producer-background-jobs-initiator curl -X POST http://localhost/public-organization-data/initial-sync-jobs
+```
+OP's Lokale Verkenner consumers ship with `DCR_DISABLE_INITIAL_SYNC: "true"`; their `docker-compose.override.yml`
+must set it to `"false"` before they sync from this environment (see the deploy notes of `app-organization-portal`).
+
+The producer exports a werkingsgebied's locations, not just the scope: OP resolves the municipalities of a scope
+through their `sfWithin` links, so a scope composed only here (not in OP) needs those links published. The filter on
+the `prov:Location` entry admits the scopes composed by scope-of-operation (those with its `dcterms:creator`) and
+every location that sits in one, with every property the entry lists: such a gemeente is republished with its label,
+level, `exactMatch` and `sfWithin` to its province, at the initial sync and whenever a new scope includes it. OP's
+consumers only take the composed scopes and the `sfWithin` links to them, so the base set of gemeenten, provincies
+and regio's stays OP's.
