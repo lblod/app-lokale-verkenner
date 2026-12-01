@@ -1,0 +1,31 @@
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix mu: <http://mu.semte.ch/vocabularies/core/> .
+@prefix scheme: <http://lblod.data.gift/concept-schemes/> .
+@prefix concept: <http://lblod.data.gift/concepts/> .
+
+# The reasons a besluit link is missing, as the organisation and change-event forms ask for them:
+# the requester knows a link exists but not which one, or no link is available. The change event
+# carries the reason in code:redenOntbrekendeBesluitlink, with the explanation in skos:note.
+# Labels without language tag, like the other code lists of this stack.
+
+scheme:b1b21fe2-3038-4277-8ec6-9104ca532e32
+  rdf:type skos:ConceptScheme ;
+  mu:uuid "b1b21fe2-3038-4277-8ec6-9104ca532e32" ;
+  skos:prefLabel "Reden ontbrekende besluitlink" .
+
+concept:9822ec14-36d1-45ba-b6e8-0909076b9160
+  rdf:type skos:Concept ;
+  mu:uuid "9822ec14-36d1-45ba-b6e8-0909076b9160" ;
+  skos:prefLabel "Link niet gekend" ;
+  skos:definition "Er is een link naar het besluit, maar de aanvrager kent die niet." ;
+  skos:inScheme scheme:b1b21fe2-3038-4277-8ec6-9104ca532e32 ;
+  skos:topConceptOf scheme:b1b21fe2-3038-4277-8ec6-9104ca532e32 .
+
+concept:fbcfdbdd-7839-4c10-ae33-a89934f78ec7
+  rdf:type skos:Concept ;
+  mu:uuid "fbcfdbdd-7839-4c10-ae33-a89934f78ec7" ;
+  skos:prefLabel "Geen link beschikbaar" ;
+  skos:definition "Er is geen link naar het besluit beschikbaar." ;
+  skos:inScheme scheme:b1b21fe2-3038-4277-8ec6-9104ca532e32 ;
+  skos:topConceptOf scheme:b1b21fe2-3038-4277-8ec6-9104ca532e32 .
