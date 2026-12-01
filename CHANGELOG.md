@@ -9,6 +9,7 @@
 - Move the organisation data from the public graph to graphs/administrative-unit, readable only when logged in [RVS-37]
 - Sync the resources model with OP: document-links, resulting-name, periods-of-time with dates [OP-3925] [OP-3927] [OP-3947]
 - Migrations: status labels of the validation flow, earlier requests set to afgehandeld, a second ABB mock account [RVS-37]
+- Migration: the reasons a besluit link is missing [RVS-28]
 - Add the import-from-op mu-script; the seed migrations move to config/dev-migrations [RVS-40]
 - Add mock-login accounts for the organisations an OP import brings in [RVS-40]
 - Add the frontend, lblod/frontend-lokale-verkenner 0.0.2, to the stack
@@ -17,6 +18,7 @@
 - Make related organisations and change events editable again as change requests: aggregates `related-organizations` and `change-event-edit` [RVS-28]
 - Let the change-request service write memberships and periods of time for related organisations [RVS-28]
 - Let the change-request service link another organisation from a membership, but never operate on it [RVS-28]
+- A besluit asks for one or more links, a text when the link is not known, or a reason that no link is available; the answer is stored on the change event (`code:redenOntbrekendeBesluitlink`, `skos:note`), the besluit keeps `foaf:page` [RVS-28]
 
 ### Deploy notes
 ```
