@@ -22,6 +22,10 @@
         "description": {
           "type": "string",
           "predicate": "dc_terms:description"
+        },
+        "note": {
+          "type": "string",
+          "predicate": "skos:note"
         }
       },
       "relationships": {
@@ -48,6 +52,11 @@
         "decision": {
           "predicate": "http://data.europa.eu/m8g/hasFormalFramework",
           "target": "decisions",
+          "cardinality": "one"
+        },
+        "missing-decision-link-reason": {
+          "predicate": "code:redenOntbrekendeBesluitlink",
+          "target": "concepts",
           "cardinality": "one"
         }
       },
@@ -135,14 +144,6 @@
         "document-links": {
           "type": "uri-set",
           "predicate": "foaf:page"
-        },
-        "description": {
-          "type": "string",
-          "predicate": "http://data.europa.eu/eli/ontology#description"
-        },
-        "geen-link-beschikbaar": {
-          "type": "string",
-          "predicate": "http://lblod.data.gift/vocabularies/organisatie/geenLinkBeschikbaar"
         }
       },
       "relationships": {

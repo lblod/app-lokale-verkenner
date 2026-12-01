@@ -8,12 +8,13 @@
 - Move the organisation data from the public graph to graphs/administrative-unit, readable only when logged in [RVS-37]
 - Sync the resources model with OP: document-links, resulting-name, periods-of-time with dates [OP-3925] [OP-3927] [OP-3947]
 - Migrations: status labels of the validation flow, earlier requests set to afgehandeld, a second ABB mock account [RVS-37]
+- Migration: the reasons a besluit link is missing [RVS-28]
 - Add the import-from-op mu-script; the seed migrations move to config/dev-migrations [RVS-40]
 - Add mock-login accounts for the organisations an OP import brings in [RVS-40]
 - Add the frontend, lblod/frontend-lokale-verkenner 0.0.2, to the stack
 - Add an inactive flag to the municipality locations that ceased to exist through mergers, as in OP [OP-3973]
 - Store the original values on the result of a change event, as in OP [OP-3950]
-- A besluit asks for one or more links, a text when the link is not known, or a message that no link is available: `foaf:page`, `eli:description` or `geenLinkBeschikbaar` [RVS-28]
+- A besluit asks for one or more links, a text when the link is not known, or a reason that no link is available; the answer is stored on the change event (`code:redenOntbrekendeBesluitlink`, `skos:note`), the besluit keeps `foaf:page` [RVS-28]
 
 ### Deploy notes
 ```
