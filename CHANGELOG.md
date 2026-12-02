@@ -15,6 +15,9 @@
 - Add the frontend, lblod/frontend-lokale-verkenner 0.0.2, to the stack
 - Add an inactive flag to the municipality locations that ceased to exist through mergers, as in OP [OP-3973]
 - Store the original values on the result of a change event, as in OP [OP-3950]
+- Make related organisations and change events editable again as change requests: aggregates `related-organizations` and `change-event-edit` [RVS-28]
+- Let the change-request service write memberships and periods of time for related organisations [RVS-28]
+- Let the change-request service link another organisation from a membership, but never operate on it [RVS-28]
 - Contact data is editable (kerngegevens, vestigingen, a new organisation), as in OP: the frontend flag is on [RVS-28]
 - Add adressenregister 0.9.0, the address lookup of the frontend (OP runs 0.8.2) [RVS-28]
 - A besluit asks for one or more links, a text when the link is not known, or a reason that no link is available; the answer is stored on the change event (`code:redenOntbrekendeBesluitlink`, `skos:note`), the besluit keeps `foaf:page` [RVS-28]
@@ -32,6 +35,7 @@ drc restart migrations                                    # wait for "All migrat
 ```
 To fill an environment from OP: `config/project-scripts/import-from-op/README.md`.
 
+For the edit pages of related organisations and change events: publish or mount the new `lblod/frontend-lokale-verkenner`, publish the new `lblod/change-request-service` and recreate `change-requests` and `resource` (the aggregates in `change-requests.json`) and reload authorization (`drc restart database`, the memberships and periods of time in `config.lisp`).
 To publish organisations for OP's consumers, trigger the initial sync job and wait until it ends; it already writes the dump:
 ```
 drc exec delta-producer-background-jobs-initiator curl -X POST http://localhost/public-organization-data/initial-sync-jobs
