@@ -18,11 +18,14 @@
 - Make related organisations and change events editable again as change requests: aggregates `related-organizations` and `change-event-edit` [RVS-28]
 - Let the change-request service write memberships and periods of time for related organisations [RVS-28]
 - Let the change-request service link another organisation from a membership, but never operate on it [RVS-28]
+- Contact data is editable (kerngegevens, vestigingen, a new organisation), as in OP: the frontend flag is on [RVS-28]
+- Add adressenregister 0.9.0, the address lookup of the frontend (OP runs 0.8.2) [RVS-28]
 - A besluit asks for one or more links, a text when the link is not known, or a reason that no link is available; the answer is stored on the change event (`code:redenOntbrekendeBesluitlink`, `skos:note`), the besluit keeps `foaf:page` [RVS-28]
 
 ### Deploy notes
 ```
 drc up -d frontend change-requests scope-of-operation kbo-data-sync project-scripts
+drc up -d adressenregister                               # the address lookup of the editable contact card
 drc up -d publication-triplestore jobs-controller file
 drc up -d delta-producer-publication-graph-maintainer delta-producer-background-jobs-initiator delta-producer-dump-file-publisher
 drc restart database                                      # config.lisp: the organisation graph and the logged-in group

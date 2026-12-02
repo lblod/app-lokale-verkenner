@@ -33,6 +33,26 @@ services:
     restart: always
     logging: *default-logging
 
+  frontend:
+    image: lblod/frontend-lokale-verkenner:0.0.2
+    environment:
+      EMBER_ENABLE_EDIT_CONTACT_DATA_FEATURE: "true"
+    labels:
+      - "logging=true"
+    restart: always
+    logging: *default-logging
+
+  adressenregister:
+    # The address search of the contact data (kerngegevens, vestigingen, a new organisation), as
+    # in OP: the dispatcher routes /adresses-register here, and it looks addresses up in the public
+    # APIs of geo.api.vlaanderen.be and basisregisters.vlaanderen.be. OP runs 0.8.2; 0.9.0 has the
+    # same routes on a newer template.
+    image: lblod/adressenregister-fuzzy-search-service:0.9.0
+    labels:
+      - "logging=true"
+    restart: always
+    logging: *default-logging
+
   # Your extra services here
   resource:
     image: semtech/mu-cl-resources:1.27.2
