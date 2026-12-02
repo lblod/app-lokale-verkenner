@@ -33,15 +33,6 @@ services:
     restart: always
     logging: *default-logging
 
-  frontend:
-    image: lblod/frontend-lokale-verkenner:0.0.2
-    environment:
-      EMBER_ENABLE_EDIT_CONTACT_DATA_FEATURE: "true"
-    labels:
-      - "logging=true"
-    restart: always
-    logging: *default-logging
-
   adressenregister:
     # The address search of the contact data (kerngegevens, vestigingen, a new organisation), as
     # in OP: the dispatcher routes /adresses-register here, and it looks addresses up in the public
