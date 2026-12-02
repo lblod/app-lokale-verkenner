@@ -15,11 +15,14 @@
 - Add the frontend, lblod/frontend-lokale-verkenner 0.0.2, to the stack
 - Add an inactive flag to the municipality locations that ceased to exist through mergers, as in OP [OP-3973]
 - Store the original values on the result of a change event, as in OP [OP-3950]
+- Contact data is editable (kerngegevens, vestigingen, a new organisation), as in OP: the frontend flag is on [RVS-28]
+- Add adressenregister 0.9.0, the address lookup of the frontend (OP runs 0.8.2) [RVS-28]
 - A besluit asks for one or more links, a text when the link is not known, or a reason that no link is available; the answer is stored on the change event (`code:redenOntbrekendeBesluitlink`, `skos:note`), the besluit keeps `foaf:page` [RVS-28]
 
 ### Deploy notes
 ```
 drc up -d frontend change-requests scope-of-operation kbo-data-sync project-scripts
+drc up -d adressenregister                               # the address lookup of the editable contact card
 drc up -d publication-triplestore jobs-controller file
 drc up -d delta-producer-publication-graph-maintainer delta-producer-background-jobs-initiator delta-producer-dump-file-publisher
 drc restart database                                      # config.lisp: the organisation graph and the logged-in group
