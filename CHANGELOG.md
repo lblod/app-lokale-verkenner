@@ -21,6 +21,7 @@
 - Contact data is editable (kerngegevens, vestigingen, a new organisation), as in OP: the frontend flag is on [RVS-28]
 - Add adressenregister 0.9.0, the address lookup of the frontend (OP runs 0.8.2) [RVS-28]
 - A besluit asks for one or more links, a text when the link is not known, or a reason that no link is available; the answer is stored on the change event (`code:redenOntbrekendeBesluitlink`, `skos:note`), the besluit keeps `foaf:page` [RVS-28]
+- Drop the vendor field from the organisations search index: the "Digitaal platform" filter in the frontend is gone, so nothing reads it [LV-74]
 
 ### Deploy notes
 ```
