@@ -24,6 +24,7 @@
 - Add e-mail notifications for the validation flow: change-request-service 0.4.0 writes the mails, deliver-email 1.0.1 sends them; who is mailed at which step, and the texts, are in `config/change-requests/change-requests.json` [LV-81]
 - Store the e-mail address of ACM/IDM users, in one graph (`graphs/users`) that the change-request service reads; login image `0.1.0-verenigingen`, as QA runs [LV-81]
 - Migration: the mailbox and its folders, as in OP [LV-81]
+- Virtuoso no longer refuses a query on its cost estimate (`MaxQueryCostEstimationTime` off, as in OP and Loket): with the users graph added, the estimate refused a list query of the change-request service that runs in milliseconds [LV-81]
 
 ### Deploy notes
 ```
@@ -60,6 +61,7 @@ For the e-mail notifications, set in `docker-compose.override.yml` before the re
 - `frontend`: `EMBER_OAUTH_API_SCOPE` must hold `vo`; the e-mail address is in that scope.
 - `login`: remove an `image:` line that pins another version, and `DEBUG_LOG_TOKENSETS` where it is set: it logs every token, with the address.
 ```
+drc restart triplestore                        # virtuoso.ini: the cost estimate limit is off. The stack answers errors for some seconds; without it a list of one request can answer 500
 drc restart migrations                         # the mailbox and its folders; wait for "All migrations executed"
 drc restart database                           # config.lisp: the users graph and the mail graph. Without it no mail is written, and the log of change-requests does not say so
 drc up -d login change-requests deliver-email frontend
