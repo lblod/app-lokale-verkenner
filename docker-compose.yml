@@ -105,6 +105,8 @@ services:
       SPARQL_UPDATE: "true"
     volumes:
       - ./data/db:/data
+      # Production mounts config/virtuoso/virtuoso-production.ini here instead, in its
+      # docker-compose.override.yml (README, "Development").
       - ./config/virtuoso/virtuoso.ini:/data/virtuoso.ini
     labels:
       - "logging=true"

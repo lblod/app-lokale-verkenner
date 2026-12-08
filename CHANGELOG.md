@@ -25,6 +25,7 @@
 - Store the e-mail address of ACM/IDM users, in one graph (`graphs/users`) that the change-request service reads; login image `0.1.0-verenigingen`, as QA runs [LV-81]
 - Migration: the mailbox and its folders, as in OP [LV-81]
 - Virtuoso no longer refuses a query on its cost estimate (`MaxQueryCostEstimationTime` off, as in OP and Loket): with the users graph added, the estimate refused a list query of the change-request service that runs in milliseconds [LV-81]
+- Add a Virtuoso configuration for production, `config/virtuoso/virtuoso-production.ini`: the default with larger buffers (the 8 GB preset, as in OP); a server mounts it in its override [LV-81]
 
 ### Deploy notes
 ```
@@ -70,3 +71,4 @@ drc logs change-requests | grep "mails"        # "10 mails configured, from ...;
 No line from the last command: the service did not start; `drc logs change-requests` names the error in the configuration.
 Then check that a mail arrives: submit a request to register an organisation. Within a minute the redirect address gets "nieuwe aanvraag" (and "is ingediend" when the user has an address). If not: `drc logs deliver-email`, and `drc restart database` if that was skipped.
 Users of ACM/IDM log in again: the login now keeps them in `graphs/users`. The persons it wrote before stay behind in `http://mu.semte.ch/graphs/organizations/<id>` (four on QA).
+On production: mount `config/virtuoso/virtuoso-production.ini` on `triplestore` in the override (README, Development) and run `drc up -d triplestore` in place of the restart of the triplestore.

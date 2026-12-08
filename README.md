@@ -159,6 +159,21 @@ and name it in the command, because a list of `-f` files leaves it out:
 Deploying a version: the deploy notes in [CHANGELOG.md](CHANGELOG.md) list, per change, the
 services to restart and the migrations to wait for.
 
+Production runs the store with larger buffers: the server mounts
+`config/virtuoso/virtuoso-production.ini` in its `docker-compose.override.yml`, as the other lblod
+stacks do (OP, Loket, verenigingen-loket):
+
+```yaml
+services:
+  triplestore:
+    volumes:
+      - ./config/virtuoso/virtuoso-production.ini:/data/virtuoso.ini
+```
+
+That file is `config/virtuoso/virtuoso.ini` with Virtuoso's buffer preset for 8 GB of free system
+memory, the one OP's production configuration has, in place of the one for 2 GB. Every other
+setting is the same in both files: change them together.
+
 ## Sync data from OP
 
 RVS is filled from OP's non-worship organisation data. Two `mu` commands and one manual
