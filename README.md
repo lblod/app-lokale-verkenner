@@ -31,6 +31,66 @@ werkingsgebied, and kbo-data-sync, which fetches the KBO data of an organisation
 after a save with a KBO number and nightly; the exceptions and what each may write are described
 in `config.lisp`.
 
+## E-mail notifications
+
+The change-request service mails the two sides of a request that waits for ABB: the person who
+submitted it hears of ABB's steps, ABB of the requester's. A mail holds the status of the request,
+the next step and a link to its page.
+
+| When | The person who submitted | ABB | Technical address |
+| --- | --- | --- | --- |
+| A request is submitted | Received; ABB will validate it | New request to validate | – |
+| ABB asks for more information | A question is waiting | – | – |
+| The requester answers | – | Answer received | – |
+| ABB approves and the change is registered | Approved and registered | – | – |
+| ABB rejects the request | Rejected; it can be contested | – | – |
+| The requester contests the rejection | – | Contested; to validate again | – |
+| The requester withdraws the request | – | Withdrawn; nothing to do | – |
+| ABB withdraws the request | Withdrawn by ABB | – | – |
+| An approved request cannot be applied | – | – | The request could not be applied |
+
+An edit is applied at once and mails nobody. What ABB changes itself has no validation flow and
+mails nobody either, also when such a request waits for a review of its conflicts or is taken up
+again after a failed apply. A failed apply reaches the technical address, whatever the request.
+
+- **The list and the texts are configuration:** the `notifications` block of
+  `config/change-requests/change-requests.json`, one entry per mail (which step, taken by whom, to
+  whom, the subject and the text). The fields are described in the
+  [README of the service](https://github.com/lblod/change-request-service#e-mail-notifications).
+  An error in the block stops the service at start-up, like an error anywhere in that file, and
+  its log names the entry and the field: after an edit, start the stack and read
+  `drc logs change-requests` before the change goes further than DEV.
+- **The addresses are settings** of `change-requests` in `docker-compose.yml`. `EMAIL_BASE_URL` is
+  empty there, and while it is, nothing is sent: an environment sets it in its
+  `docker-compose.override.yml`. An address is one address, without a name (the sender may have
+  one); while a setting cannot be used nothing is sent either, and the start-up log says which.
+
+  | Setting | Meaning |
+  | --- | --- |
+  | `EMAIL_BASE_URL` | where the requester reaches the frontend, `https://…` without a path |
+  | `EMAIL_BASE_URL_ABB` | where ABB reaches it, when that is another host |
+  | `EMAIL_FROM` | the sender |
+  | `EMAIL_TO_ABB` | the mailbox of ABB |
+  | `EMAIL_TO_TECHNICAL` | who hears of a failed apply (the team that runs the stack: the mail points to the logs); empty: nobody |
+  | `EMAIL_REDIRECT_TO` | DEV and QA: every mail goes to this address instead and names who it was meant for |
+
+- **Delivery:** the service writes a mail into the outbox of the mailbox in
+  `http://mu.semte.ch/graphs/system/email`; `deliver-email` looks there every minute and sends it.
+  Where it sends to (`EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_ADDRESS`, `EMAIL_PASSWORD`,
+  `SECURE_CONNECTION`) is set per environment in the override file. Sent mails stay in the graph,
+  in the folder `sentbox`; a mail that could not be sent ends in `failbox`.
+- **The address of the requester** is the one ACM/IDM gives at login (claim `vo_email`, so the
+  frontend's `EMBER_OAUTH_API_SCOPE` must hold `vo`). The login service stores it on the person
+  (`ENABLE_EMAIL_CLAIM`), in `http://mu.semte.ch/graphs/users`, the one graph it keeps its persons
+  and accounts in. The change-request service reads that graph through its scope; no user does.
+  `accountdetail` reads the name of the user in it. A person without an address gets no mail;
+  mock-login accounts have none.
+- **Known limitation: one address per person.** ACM/IDM gives an address per organisation a person
+  works for. Someone who logs in for several organisations gets every mail at one address. The
+  pinned login image keeps the first address it sees; a
+  [change to the login service](https://github.com/lblod/acmidm-login-service) that keeps the one
+  of the latest login is proposed and needs a new image here.
+
 ## Search
 
 The organisations overview and the organisation filters search `/search/organizations`, served by
@@ -98,6 +158,21 @@ and name it in the command, because a list of `-f` files leaves it out:
 
 Deploying a version: the deploy notes in [CHANGELOG.md](CHANGELOG.md) list, per change, the
 services to restart and the migrations to wait for.
+
+Production runs the store with larger buffers: the server mounts
+`config/virtuoso/virtuoso-production.ini` in its `docker-compose.override.yml`, as the other lblod
+stacks do (OP, Loket, verenigingen-loket):
+
+```yaml
+services:
+  triplestore:
+    volumes:
+      - ./config/virtuoso/virtuoso-production.ini:/data/virtuoso.ini
+```
+
+That file is `config/virtuoso/virtuoso.ini` with Virtuoso's buffer preset for 8 GB of free system
+memory, the one OP's production configuration has, in place of the one for 2 GB. Every other
+setting is the same in both files: change them together.
 
 ## Sync data from OP
 

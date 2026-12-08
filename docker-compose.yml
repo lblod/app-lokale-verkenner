@@ -105,6 +105,8 @@ services:
       SPARQL_UPDATE: "true"
     volumes:
       - ./data/db:/data
+      # Production mounts config/virtuoso/virtuoso-production.ini here instead, in its
+      # docker-compose.override.yml (README, "Development").
       - ./config/virtuoso/virtuoso.ini:/data/virtuoso.ini
     labels:
       - "logging=true"
@@ -112,9 +114,13 @@ services:
     logging: *default-logging
 
   login:
-    image: lblod/acmidm-login-service:0.12.1.rc-2
+    # The build that looks the organisation of a login up among the org:Organization records of
+    # MU_APPLICATION_GRAPH (ORGANIZATION_TYPE) and can store the e-mail address of the user.
+    image: lblod/acmidm-login-service:0.1.0-verenigingen
     environment:
-      MU_APPLICATION_AUTH_USERID_CLAIM: ""
+      # The user is known by the id ACM/IDM gives (as in OP); left empty, the service takes the
+      # national register number.
+      MU_APPLICATION_AUTH_USERID_CLAIM: "vo_id"
       MU_APPLICATION_GRAPH: ""
       MU_APPLICATION_AUTH_ROLE_CLAIM: ""
       MU_APPLICATION_AUTH_DISCOVERY_URL: ""
@@ -123,6 +129,20 @@ services:
       MU_APPLICATION_AUTH_CLIENT_SECRET: ""
       ORGANIZATION_TYPE: "http://www.w3.org/ns/org#Organization"
       GROUP_TYPE_LABEL: "organizations"
+      # The address ACM/IDM gives at login (claim vo_email, scope vo) is stored on the person: the
+      # mails of the change-request service go there.
+      ENABLE_EMAIL_CLAIM: "true"
+      # One graph for the persons and accounts of ACM/IDM instead of one per organisation: the
+      # change-request service reads the person of a session and the address of a requester
+      # there (config/authorization/config.lisp).
+      # The two must stay the same graph: accountdetail looks for the account and its person in
+      # one graph.
+      USER_GRAPH_TEMPLATE: "http://mu.semte.ch/graphs/users"
+      ACCOUNT_GRAPH_TEMPLATE: "http://mu.semte.ch/graphs/users"
+      # The image logs every query and the headers it sends: the names, the ids and now the
+      # e-mail addresses of the users. Off.
+      LOG_SPARQL_ALL: "false"
+      DEBUG_AUTH_HEADERS: "false"
     labels:
       - "logging=true"
     restart: always
@@ -192,14 +212,39 @@ services:
   change-requests:
     # Every edit of organisation data goes through this service (POST /change-requests); see
     # the "Change requests" section of the README and config/authorization/config.lisp.
-    image: lblod/change-request-service:0.3.0
+    image: lblod/change-request-service:0.4.0
     environment:
       DEFAULT_MU_AUTH_SCOPE: "http://services.lblod.info/change-request-service"
       APPLICATION_GRAPH: "http://mu.semte.ch/graphs/administrative-unit"
       CONFIG_FILE: "/config/change-requests/change-requests.json"
+      # The mails of the validation flow (README, "E-mail notifications"). Which step mails whom,
+      # and the texts, are in config/change-requests/change-requests.json. Nothing is sent while
+      # EMAIL_BASE_URL is empty: an environment sets it in its docker-compose.override.yml.
+      EMAIL_FROM: "Agentschap Binnenlands Bestuur Vlaanderen <noreply-binnenland@vlaanderen.be>"
+      EMAIL_TO_ABB: "LoketLokaalBestuur@vlaanderen.be"
+      EMAIL_TO_TECHNICAL: ""
+      EMAIL_BASE_URL: ""
+      EMAIL_BASE_URL_ABB: ""
+      EMAIL_REDIRECT_TO: ""
     volumes:
       - ./config/change-requests:/config/change-requests:ro
       - ./config/resources:/config/resources:ro
+    labels:
+      - "logging=true"
+    restart: always
+    logging: *default-logging
+
+  deliver-email:
+    # Sends the mails the change-request service writes into the outbox (README, "E-mail
+    # notifications"). It talks to the triplestore directly, as the migrations do. Where it
+    # sends them (the SMTP settings) differs per environment: docker-compose.override.yml.
+    image: redpencil/deliver-email-service:1.0.1
+    environment:
+      MAILBOX_URI: "http://data.lblod.info/id/mailboxes/1"
+      # Every minute; the default only looks between 01:00 and 02:00.
+      EMAIL_CRON_PATTERN: "0 * * * * *"
+    links:
+      - triplestore:database
     labels:
       - "logging=true"
     restart: always
