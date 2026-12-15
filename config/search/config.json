@@ -120,10 +120,6 @@
           "http://purl.org/dc/terms/spatial",
           "^http://www.opengis.net/ont/geosparql#sfWithin",
           "http://mu.semte.ch/vocabularies/core/uuid"
-        ],
-        "vendor": [
-          "^http://mu.semte.ch/vocabularies/account/canActOnBehalfOf",
-          "http://mu.semte.ch/vocabularies/core/uuid"
         ]
       },
       "mappings": {
@@ -247,9 +243,6 @@
           },
           "operation_area_spatial_contained_municipalities_id": {
             "type": "text"
-          },
-          "vendor": {
-            "type": "keyword"
           }
         }
       }

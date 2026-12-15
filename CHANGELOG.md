@@ -13,6 +13,7 @@
 - Add the import-from-op mu-script; the seed migrations move to config/dev-migrations [RVS-40]
 - Add mock-login accounts for the organisations an OP import brings in [RVS-40]
 - Add the frontend, lblod/frontend-lokale-verkenner 0.0.2, to the stack
+- Update the frontend to v0.0.4 (https://github.com/lblod/frontend-lokale-verkenner/compare/v0.0.1...v0.0.4)
 - Add an inactive flag to the municipality locations that ceased to exist through mergers, as in OP [OP-3973]
 - Store the original values on the result of a change event, as in OP [OP-3950]
 - Make related organisations and change events editable again as change requests: aggregates `related-organizations` and `change-event-edit` [RVS-28]
@@ -21,6 +22,7 @@
 - Contact data is editable (kerngegevens, vestigingen, a new organisation), as in OP: the frontend flag is on [RVS-28]
 - Add adressenregister 0.9.0, the address lookup of the frontend (OP runs 0.8.2) [RVS-28]
 - A besluit asks for one or more links, a text when the link is not known, or a reason that no link is available; the answer is stored on the change event (`code:redenOntbrekendeBesluitlink`, `skos:note`), the besluit keeps `foaf:page` [RVS-28]
+- Drop the vendor field from the organisations search index: the "Digitaal platform" filter in the frontend is gone, so nothing reads it [LV-74]
 - Add e-mail notifications for the validation flow: change-request-service 0.4.0 writes the mails, deliver-email 1.0.1 sends them; who is mailed at which step, and the texts, are in `config/change-requests/change-requests.json` [LV-81]
 - Store the e-mail address of ACM/IDM users, in one graph (`graphs/users`) that the change-request service reads; login image `0.1.0-verenigingen`, as QA runs [LV-81]
 - Migration: the mailbox and its folders, as in OP [LV-81]
