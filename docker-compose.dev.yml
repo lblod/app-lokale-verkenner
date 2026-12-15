@@ -47,6 +47,9 @@ services:
   change-requests:
     restart: "no"
 
+  deliver-email:
+    restart: "no"
+
   kbo-data-sync:
     restart: "no"
 

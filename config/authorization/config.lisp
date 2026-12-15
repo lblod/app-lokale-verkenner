@@ -52,7 +52,9 @@
   :besluitvorming "https://data.vlaanderen.be/ns/besluitvorming#"
   :cr "http://lblod.data.gift/vocabularies/change-requests/"
   :cogs "http://vocab.deri.ie/cogs#"
-  :task "http://redpencil.data.gift/vocabularies/tasks/")
+  :task "http://redpencil.data.gift/vocabularies/tasks/"
+  :foaf "http://xmlns.com/foaf/0.1/"
+  :nmo "http://www.semanticdesktop.org/ontologies/2007/03/22/nmo#")
 
 
 ;;;;;;;;;
@@ -125,6 +127,25 @@
 (define-graph sessions ("http://mu.semte.ch/graphs/sessions")
   ("session:Session" -> _))
 
+;; The persons and accounts the ACM/IDM login writes (docker-compose.yml: USER_GRAPH_TEMPLATE and
+;; ACCOUNT_GRAPH_TEMPLATE of the login service), with the e-mail address ACM/IDM gives. One graph,
+;; not one per organisation as in Loket: the change-request service reads the person of a session
+;; in it, and the address of the person who submitted a request when ABB takes a step on it, and
+;; it reads through its scope only. No user reads it, and no other service through a grant:
+;; the login service writes it with sudo, and accountdetail reads the name of the user in it
+;; straight in the triplestore. So one person has one address here, whatever organisation they
+;; log in for.
+(define-graph users ("http://mu.semte.ch/graphs/users")
+  ("foaf:Person" -> _)
+  ("foaf:OnlineAccount" -> _)
+  ("adms:Identifier" -> _))
+
+;; The mails of the validation flow: the change-request service writes them into the outbox
+;; folder and deliver-email sends them (it and the migration that adds the folders talk to the
+;; triplestore directly). No deltas: nothing follows the mails, and they hold addresses.
+(define-graph emails ("http://mu.semte.ch/graphs/system/email" :delta nil)
+  ("nmo:Email" -> _))
+
 ;; The jobs of the delta producer (delta-producer-background-jobs-initiator,
 ;; job-controller-service, publication-graph-maintainer): jobs and the errors of their tasks,
 ;; as OP keeps them in its jobs graph. The services write it with mu-auth-sudo, as in OP.
@@ -190,8 +211,12 @@
 ;; the stack: mu-identifier (1.11.0 and later) strips mu-auth-scope from what a browser sends.
 (with-scope "http://services.lblod.info/change-request-service"
   (grant (read)
-         :to-graph (public organisations sessions)
+         :to-graph (public organisations sessions users)
          :for-allowed-group "public")
   (grant (read write)
          :to-graph (organisation-data change-requests)
+         :for-allowed-group "public")
+  ;; The mails it sends: written, never read back.
+  (grant (write)
+         :to-graph emails
          :for-allowed-group "public"))
