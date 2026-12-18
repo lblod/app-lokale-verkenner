@@ -143,8 +143,8 @@ services:
     # The werkingsgebied of an organisation, as in OP: the label and the municipalities of a
     # scope, and one location for a set of locations (an existing one, or a composed one it
     # creates in the public graph, with mu-auth-sudo). The frontend calls it in the creation and
-    # change-event forms; see config/dispatcher/dispatcher.ex. It is the one writer of the public
-    # graph besides the change-request service: see the exception in config/authorization/config.lisp.
+    # change-event forms; see config/dispatcher/dispatcher.ex. It writes the public graph, as
+    # op-codelists-consumer does: see the exceptions in config/authorization/config.lisp.
     image: lblod/scope-of-operation-service:0.2.0
     labels:
       - "logging=true"
@@ -292,6 +292,55 @@ services:
       - ./data/files:/share
     links:
       - database:database
+    labels:
+      - "logging=true"
+    restart: always
+    logging: *default-logging
+
+  ################################################################################
+  # DELTA CONSUMER
+  ################################################################################
+
+  op-codelists-consumer:
+    # Keeps the code lists in step with OP (app-organization-portal), which publishes them as its
+    # "codelists" delta feed: the concept schemes and their concepts, the classification, status,
+    # role and change-event codes, the countries and the base werkingsgebieden. The feed lands in
+    # its own graph in the triplestore, and the queries in config/delta-consumers/op-codelists/
+    # mapping copy it to the public graph, with mu-auth-sudo: see the exceptions in
+    # config/authorization/config.lisp. Composed werkingsgebieden are not in the feed: they are
+    # Lokale Verkenner's (scope-of-operation) and flow to OP.
+    # As shipped it does not sync: the docker-compose.override.yml of an environment names the OP
+    # it follows and sets DCR_DISABLE_INITIAL_SYNC to "false" (see the README, "Code lists from
+    # OP").
+    image: lblod/delta-consumer:0.4.1
+    environment:
+      DCR_SERVICE_NAME: "op-codelists-consumer"
+      DCR_SYNC_BASE_URL: "https://organisaties.abb.lblod.info" # replace with the OP of the environment
+      DCR_SYNC_FILES_PATH: "/sync/codelists/files"
+      DCR_SYNC_DATASET_SUBJECT: "http://data.lblod.info/datasets/delta-producer/dumps/CodelistsCacheGraphDump"
+      DCR_INITIAL_SYNC_JOB_OPERATION: "http://redpencil.data.gift/id/jobs/concept/JobOperation/deltas/consumer/initialSync/op-codelists"
+      DCR_DELTA_SYNC_JOB_OPERATION: "http://redpencil.data.gift/id/jobs/concept/JobOperation/deltas/consumer/deltaSync/op-codelists"
+      DCR_JOB_CREATOR_URI: "http://data.lblod.info/services/id/op-codelists-consumer"
+      DCR_DISABLE_INITIAL_SYNC: "true" # the per-environment override sets the real URL and "false"
+      DCR_KEEP_DELTA_FILES: "true"
+      DCR_DELTA_FILE_FOLDER: "/consumer-files"
+      DCR_DELTA_JOBS_RETENTION_PERIOD: "30"
+      DCR_ENABLE_TRIPLE_REMAPPING: "true"
+      DCR_LANDING_ZONE_DATABASE: "triplestore"
+      DCR_LANDING_ZONE_GRAPH: "http://mu.semte.ch/graphs/landing-zone/op-codelists"
+      DCR_REMAPPING_GRAPH: "http://mu.semte.ch/graphs/public"
+      DCR_BATCH_SIZE: 1000
+      DCR_SPARQL_TIMEOUT_MS: 600000 # 10 minutes
+      DCR_SYNC_REQUEST_TIMEOUT_MS: 120000 # 2 minutes
+      JOBS_GRAPH: "http://mu.semte.ch/graphs/jobs"
+      SUDO_QUERY_RETRY_FOR_HTTP_STATUS_CODES: "404,500,503"
+      SUDO_QUERY_RETRY: "true"
+    volumes:
+      - ./config/delta-consumers/op-codelists/mapping:/config/mapping
+      - ./data/files/consumer-files/op-codelists:/consumer-files/
+    links:
+      - database:database
+      - triplestore:virtuoso
     labels:
       - "logging=true"
     restart: always
