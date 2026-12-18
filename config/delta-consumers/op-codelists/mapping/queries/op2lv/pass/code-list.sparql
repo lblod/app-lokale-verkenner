@@ -1,0 +1,18 @@
+PREFIX geosparql: <http://www.opengis.net/ont/geosparql#>
+
+# OP's code lists, as OP publishes them: every triple of the feed is copied as it is, apart from
+# the geo:sfWithin links, which location-link.sparql writes. The strings are written a second time
+# by enforce-string-type/code-list-string.sparql (the same triple), so that a retraction also
+# removes a string with a character outside ASCII.
+#
+# One pattern and nothing that looks at the rest of a resource, so a retraction removes exactly the
+# triple OP retracted: a constraint on the type in this pattern would delete a whole resource from
+# the public graph when one of its types goes (a werkingsgebied is a skos:Concept and a
+# prov:Location).
+CONSTRUCT {
+  ?s ?p ?o.
+} WHERE {
+  ?s ?p ?o.
+
+  FILTER (?p != geosparql:sfWithin)
+}

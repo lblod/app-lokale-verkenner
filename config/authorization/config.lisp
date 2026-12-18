@@ -65,7 +65,8 @@
 ;; indexes.
 
 ;; The code lists, the locations (werkingsgebieden; scope-of-operation adds composed ones) and the
-;; accounts of mock-login. Everyone reads it, also without a login. Of the organisation of a mock
+;; accounts of mock-login. op-codelists-consumer keeps OP's code lists and base werkingsgebieden
+;; here in step with OP. Everyone reads it, also without a login. Of the organisation of a mock
 ;; account it holds the type and the uuid only, which the mock-login page needs before anyone is
 ;; logged in and which never change (see the migration that moved the organisation data out). Read
 ;; side only: nobody gets a write grant on this spec, so it can stay "any type, any predicate".
@@ -128,6 +129,7 @@
 ;; The jobs of the delta producer (delta-producer-background-jobs-initiator,
 ;; job-controller-service, publication-graph-maintainer): jobs and the errors of their tasks,
 ;; as OP keeps them in its jobs graph. The services write it with mu-auth-sudo, as in OP.
+;; op-codelists-consumer keeps its jobs here too (OP's consumers use graphs/system/jobs).
 (define-graph jobs ("http://mu.semte.ch/graphs/jobs")
   ("cogs:Job" -> _)
   ("task:Task" -> _)
@@ -156,7 +158,7 @@
 ;; are filtered per organisation by that service, not here.
 ;; A direct POST, PATCH or DELETE on a resource route has no writable graph and is refused.
 ;;
-;; Two exceptions do not go through these grants, both as in OP. scope-of-operation (lblod/scope-
+;; Three exceptions do not go through these grants, all as in OP. scope-of-operation (lblod/scope-
 ;; of-operation-service) writes the public graph with mu-auth-sudo. POST /scope-of-operation/scope-
 ;; for-locations creates a composed location (a werkingsgebied made of several locations, labelled
 ;; "A, B") when none exists yet; its other routes only read. The dispatcher routes it for anyone,
@@ -172,6 +174,11 @@
 ;; posts /kbo-data-sync/<structured identifier> after a save with a KBO number, and nightly for
 ;; every organisation with one. The dispatcher routes it for anyone too. It never writes the
 ;; fields a change request changes, so the history of the requests stays complete for those.
+;; op-codelists-consumer (lblod/delta-consumer) writes the public graph with mu-auth-sudo: what
+;; OP's codelists feed publishes, nothing else. It keeps the feed as it came in its landing zone
+;; (graphs/landing-zone/op-codelists, no grant names it). Its first sync writes both graphs to
+;; Virtuoso directly, without deltas; each later change to either goes through sparql-parser
+;; with mu-auth-sudo and makes deltas.
 (grant (read)
        :to-graph public
        :for-allowed-group "public")

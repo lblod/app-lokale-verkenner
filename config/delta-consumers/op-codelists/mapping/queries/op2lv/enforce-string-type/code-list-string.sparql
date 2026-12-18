@@ -1,0 +1,22 @@
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+# OP's string values once more, as a string rebuilt with CONCAT: the same term as the copy that
+# pass/code-list.sparql writes, so still one triple.
+#
+# Why: the consumer's delete names the retracted value and goes through sparql-parser, and for a
+# plain string with a character outside ASCII (Å, é, ë) Virtuoso then deletes nothing, so an old
+# label would stay next to the new one. The rebuilt string does go: the workaround of the
+# delta-consumer README ("Avoiding bug when deleting strings with special characters").
+#
+# A second query and not a change of the copy, because the delete of a tagged or typed value needs
+# the value as it is. The filter is sameTerm because Virtuoso answers it the same in the copy and
+# in the delete, where ?o comes from the VALUES the consumer adds; LANG, isLiteral and
+# DATATYPE(?o) = xsd:string do not (Virtuoso 7 behind sparql-parser 0.0.15).
+CONSTRUCT {
+  ?s ?p ?oString.
+} WHERE {
+  ?s ?p ?o.
+
+  FILTER (sameTerm(DATATYPE(?o), xsd:string))
+  BIND (CONCAT(STR(?o)) AS ?oString)
+}

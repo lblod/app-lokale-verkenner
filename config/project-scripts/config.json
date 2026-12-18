@@ -19,6 +19,24 @@
       "mounts": {
         "app": "/app/"
       }
+    },
+    {
+      "documentation": {
+        "command": "remove-imported-code-lists",
+        "description": "remove from graphs/administrative-unit the code lists an OP dump brought, once op-codelists-consumer has them in graphs/public",
+        "arguments": [
+          "--dry-run"
+        ]
+      },
+      "environment": {
+        "image": "python:3.12-bookworm",
+        "interactive": false,
+        "script": "remove-imported-code-lists/run.sh",
+        "join_networks": true
+      },
+      "mounts": {
+        "app": "/app/"
+      }
     }
   ]
 }
