@@ -13,7 +13,7 @@
 - Add the import-from-op mu-script; the seed migrations move to config/dev-migrations [RVS-40]
 - Add mock-login accounts for the organisations an OP import brings in [RVS-40]
 - Add the frontend, lblod/frontend-lokale-verkenner 0.0.2, to the stack
-- Update the frontend to v0.0.4 (https://github.com/lblod/frontend-lokale-verkenner/compare/v0.0.1...v0.0.4)
+- Update the frontend to v0.0.5 (https://github.com/lblod/frontend-lokale-verkenner/compare/v0.0.1...v0.0.5)
 - Add an inactive flag to the municipality locations that ceased to exist through mergers, as in OP [OP-3973]
 - Store the original values on the result of a change event, as in OP [OP-3950]
 - Make related organisations and change events editable again as change requests: aggregates `related-organizations` and `change-event-edit` [RVS-28]
