@@ -39,6 +39,7 @@
   :ext "http://mu.semte.ch/vocabularies/ext/"
   ;; Custom prefix URIs here, prefix casing is ignored
   :org "http://www.w3.org/ns/org#"
+  :foaf "http://xmlns.com/foaf/0.1/"
   :time "http://www.w3.org/2006/time#"
   :besluit "http://data.vlaanderen.be/ns/besluit#"
   :regorg "http://www.w3.org/ns/regorg#"
@@ -125,6 +126,12 @@
 (define-graph sessions ("http://mu.semte.ch/graphs/sessions")
   ("session:Session" -> _))
 
+;; ACM/IDM stores users and accounts in the graph for their login organisation.
+(define-graph organisation-accounts ("http://mu.semte.ch/graphs/organizations/")
+  ("foaf:Person" -> _)
+  ("foaf:OnlineAccount" -> _)
+  ("adms:Identifier" -> _))
+
 ;; The jobs of the delta producer (delta-producer-background-jobs-initiator,
 ;; job-controller-service, publication-graph-maintainer): jobs and the errors of their tasks,
 ;; as OP keeps them in its jobs graph. The services write it with mu-auth-sudo, as in OP.
@@ -148,6 +155,14 @@
           SELECT DISTINCT ?session_group ?session_role WHERE {
             <SESSION_ID> ext:sessionGroup/mu:uuid ?session_group ;
                          ext:sessionRole ?session_role .
+          }")
+
+(supply-allowed-group "account-organisation"
+  :parameters ("session_group")
+  :query "PREFIX ext: <http://mu.semte.ch/vocabularies/ext/>
+          PREFIX mu: <http://mu.semte.ch/vocabularies/core/>
+          SELECT DISTINCT ?session_group WHERE {
+            <SESSION_ID> ext:sessionGroup/mu:uuid ?session_group .
           }")
 
 ;; Nobody writes the organisation data directly: every edit is a change request.
@@ -180,6 +195,10 @@
        :to-graph organisations
        :for-allowed-group "logged-in")
 
+(grant (read)
+       :to-graph organisation-accounts
+       :for-allowed-group "account-organisation")
+
 ;; The job statuses the dashboard reads (dispatcher: /jobs), as OP grants its jobs graph to
 ;; its admin role. Nobody gets a write grant: the jobs are written by the services.
 (grant (read)
@@ -192,6 +211,10 @@
   (grant (read)
          :to-graph (public organisations sessions)
          :for-allowed-group "public")
+  ;; Request attribution resolves the person linked to the session's account.
+  (grant (read)
+         :to-graph organisation-accounts
+         :for-allowed-group "account-organisation")
   (grant (read write)
          :to-graph (organisation-data change-requests)
          :for-allowed-group "public"))

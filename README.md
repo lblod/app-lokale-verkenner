@@ -31,6 +31,17 @@ werkingsgebied, and kbo-data-sync, which fetches the KBO data of an organisation
 after a save with a KBO number and nightly; the exceptions and what each may write are described
 in `config.lisp`.
 
+The login service stores each organisation's accounts and users in
+`http://mu.semte.ch/graphs/organizations/{{groupId}}`. The UUID of the session's
+`ext:sessionGroup` selects the graph for `GET /accounts`, `GET /accounts/:id?include=user`
+and change-request attribution. Members can read other profiles in that organisation.
+The anonymous picker reads the public copies of mock accounts.
+
+Graph access also covers the login service's `adms:Identifier` records. The
+`/identifiers` API exposes their `skos:notation` to members of the same organisation.
+Check the deployed `MU_APPLICATION_AUTH_USERID_CLAIM` and existing identifiers before
+rollout. An empty setting defaults to `rrn` in the pinned login service.
+
 ## Search
 
 The organisations overview and the organisation filters search `/search/organizations`, served by
@@ -75,6 +86,13 @@ from a checkout of frontend-lokale-verkenner against this stack instead. The ser
 `scripts/e2e-mock-login.sh` runs the whole flow against this setup; run it while nobody else writes
 to the stack. The organisations overview needs the search index: build it with
 `scripts/reset-elastic.sh` once the migrations ran (see Search).
+
+`python3 scripts/test-accounts.py` exercises the account API against the running development
+stack. It creates and cleans up test profiles and sessions in local Virtuoso. It covers the
+anonymous mock-login picker, session reload and logout, private account reads within the session's
+organisation, isolation between organisations, and the change-request service's person lookup.
+It uses mock login to exercise private profiles shaped like ACM/IDM accounts. Set `BASE_URL` and
+`SPARQL_ENDPOINT` if the local ports differ from the defaults above.
 
 The stack runs the published change-request-service image. To run a checkout of the service
 instead, next to this repository (`../change-request-service`), mount it into the template image
