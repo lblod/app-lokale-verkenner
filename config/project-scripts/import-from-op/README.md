@@ -81,6 +81,10 @@ import, start from a pristine copy of `data/db/virtuoso.db` so the result is cle
    import into a graph the app cannot read ends in an empty UI; the script
    cannot prove the read rule (see below).
 6. Record the manifest's `stamp` and counts in the environment's notes.
+7. **Remove the dump's code lists** once op-codelists-consumer synced: the dump brings OP's
+   code lists into `graphs/administrative-unit`, where nothing keeps them up to date.
+   `mu script project-scripts remove-imported-code-lists`, then `docker compose restart
+   resource` and `/bin/bash scripts/reset-elastic.sh` (the app's README, "Code lists from OP").
 
 ## What a dry run covers
 

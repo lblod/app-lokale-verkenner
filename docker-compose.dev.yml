@@ -21,6 +21,9 @@ services:
   delta-producer-dump-file-publisher:
     restart: "no"
 
+  op-codelists-consumer:
+    restart: "no"
+
   jobs-controller:
     restart: "no"
 

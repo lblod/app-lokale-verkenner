@@ -1,0 +1,21 @@
+PREFIX geosparql: <http://www.opengis.net/ont/geosparql#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+
+# The links between OP's base werkingsgebieden (a gemeente in its provincie, in its regio): only a
+# link to a location the feed itself describes.
+#
+# A composed werkingsgebied is Lokale Verkenner's: scope-of-operation writes it and the links of
+# its members in the public graph, and they flow to OP. OP's feed leaves them out, but it can
+# publish such a link for a while and retract it at its next healing (the link reaches OP before
+# the level of the scope it points at). The scope is never a location in this landing zone, so
+# that link is not written and, what matters, its retraction does not delete Lokale Verkenner's
+# own link from the public graph.
+#
+# Both patterns share the top-level bgp, so a link lands whether it arrives before or after the
+# type of its target.
+CONSTRUCT {
+  ?s geosparql:sfWithin ?o.
+} WHERE {
+  ?s geosparql:sfWithin ?o.
+  ?o a prov:Location.
+}
