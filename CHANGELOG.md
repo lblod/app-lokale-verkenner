@@ -1,5 +1,6 @@
 # Changelog
 ## Unreleased
+- Serve accounts through mu-cl-resources with read access scoped to the session's organisation.
 - Add the public-organization-data delta producer: publishes non-worship units, registered organisations, change events, decisions and decision activities, identifiers, werkingsgebieden and the locations inside them, sites, addresses and contact points for OP to consume. Memberships, bestuursorganen, mandates and posts stay out until Lokale Verkenner can edit them [RVS-29]
 - Set up mock-login [RVS-39]
 - Add change-request-service 0.2.0: every edit of organisation data is a change request [RVS-28]
