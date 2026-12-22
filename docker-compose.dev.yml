@@ -41,9 +41,6 @@ services:
   login:
     restart: "no"
 
-  accountdetail:
-    restart: "no"
-
   change-requests:
     restart: "no"
 
